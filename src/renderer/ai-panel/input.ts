@@ -1,6 +1,6 @@
 // AI panel input area: mode pills, auto-growing textarea, send/cancel button.
 
-import { cannotSee, findModel } from './chatStore';
+import { findModel } from './chatStore';
 import type { AIMode, ApprovalLevel, ElementComment, FileNode, ReasoningEffort } from '../../shared/types';
 import { APPROVALS, approvalLevel, setApproval } from './approval';
 import { REASONING_LEVELS } from '../../shared/types';
@@ -57,15 +57,6 @@ export function initInput(host: HTMLElement, controller: Controller): void {
     void window.void.settingsSet({ reasoningEffort: v });
   });
   reasoning.appendChild(reasoningSelect);
-  // Only models that can think get a thinking setting (BlazeAPI says which).
-  function renderReasoning(): void {
-    const m = findModel(state.settings.selectedModel);
-    const none = !!m && m.tags.includes('abilities') && !m.tags.includes('reasoning');
-    reasoning.style.display = none ? 'none' : '';
-  }
-  renderReasoning();
-  bus.on('ai-model-selected', renderReasoning);
-  bus.on('models-changed', renderReasoning);
 
   // Approvals: what the agent may do without asking (Agent mode only).
   const approve = el('div', 'reasoning-pick approve-pick');
@@ -165,7 +156,7 @@ export function initInput(host: HTMLElement, controller: Controller): void {
       imageChips.appendChild(chip);
     });
     const m = findModel(state.settings.selectedModel);
-    if (images.length && m && cannotSee(m)) {
+    if (images.length && m && !m.tags.includes('custom') && m.vision === false) {
       imageChips.appendChild(el('span', 'ai-image-warn', `${escapeHtml(m.displayName)} cannot see images: pick a vision model`));
     }
   }
